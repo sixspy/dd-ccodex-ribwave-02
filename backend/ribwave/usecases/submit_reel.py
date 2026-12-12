@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from ribwave.config import Settings, isoformat, utc_now
+from ribwave.rds.cuts.cut_02_group_ab import POLICY_NAME, POLICY_TEXT, ab_mismatch
+from ribwave.repos.ab_audit_repo import AbAuditRepo
 from ribwave.repos.air_repo import AirRepo
 from ribwave.repos.base import DeskConnection
 from ribwave.repos.reel_repo import ReelRepo
@@ -26,6 +28,7 @@ class SubmitReel:
         self.air = AirRepo()
         self.scrap = ScrapRepo()
         self.staff = StaffRepo()
+        self.ab_audit = AbAuditRepo()
 
     def push(self, badge: str, reel_no: str, hex_body: str, note: str = "", when: str | None = None) -> dict:
         cleaned_no = (reel_no or "").strip()
@@ -37,6 +40,37 @@ class SubmitReel:
         remark = (note or "").strip()[:200]
         with DeskConnection(self.settings.db_path) as con:
             view = self.preview.run(con, hex_body)
+            # 切口2甲路径：组型甲乙错配一律无状态拒收。先于带轴/废组/播出册
+            # 任何写入，坏字节不落地，只留一条位段审计。
+            if view.get("ab_mismatch"):
+                diag = view["ab_mismatch"]
+                audit = self.ab_audit.record(
+                    con,
+                    reel_no=cleaned_no,
+                    badge=badge,
+                    pi_hex=str(view.get("pi_hex") or ""),
+                    group_label=str(view.get("group_code") or ""),
+                    version_bit=str(diag.get("version_bit") or ""),
+                    block_name=str(diag.get("block") or ""),
+                    syndrome_hex=str(diag.get("syndrome_hex") or ""),
+                    expected_hex=str(diag.get("expected_hex") or ""),
+                    reason_code=str(diag.get("code") or "AB_CLASH"),
+                    reason_text=str(diag.get("detail") or "组型甲乙标志位错配"),
+                    rejected_at=moment,
+                )
+                return {
+                    "reel": None,
+                    "on_air": None,
+                    "scrap": None,
+                    "preview": view,
+                    "rejected": {
+                        "policy": POLICY_NAME,
+                        "policy_text": POLICY_TEXT,
+                        "reason_code": "AB_CLASH",
+                        "audit_id": int(audit["id"]),
+                        "rejected_at": moment,
+                    },
+                }
             person = self.staff.get_by_badge(con, badge)
             lane = LANES.get(str(person["desk"]), "未排班") if person else "未排班"
             segment_addr, segment_text = _segment(view)

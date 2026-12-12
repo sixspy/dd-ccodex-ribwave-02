@@ -9,6 +9,7 @@ from __future__ import annotations
 from ribwave.config import Settings
 from ribwave.domain.group_codec import CodecError, GroupCodec, normalize_hex
 from ribwave.domain.models import Reason
+from ribwave.rds.cuts.cut_02_group_ab import POLICY_NAME, POLICY_TEXT, ab_mismatch
 from ribwave.repos.base import DeskConnection
 from ribwave.repos.pi_repo import PiRepo
 from ribwave.repos.power_repo import PowerRepo
@@ -39,6 +40,9 @@ class PreviewGroup:
             )
         reading = self.codec.interpret(group)
         reasons = list(reading["reasons"])
+        mismatch = ab_mismatch(group)
+        if mismatch is not None and not any(reason.code == "AB_CLASH" for reason in reasons):
+            reasons.append(Reason("AB_CLASH", mismatch["detail"]))
         program = None if group.pi == 0 else self.programs.get(con, group.pi_hex)
         needle_view = None
         if group.pi != 0 and program is None:
@@ -70,6 +74,9 @@ class PreviewGroup:
         payload.update(
             {
                 "airable": not reasons,
+                "ab_mismatch": mismatch,
+                "ab_policy": POLICY_NAME,
+                "ab_policy_text": POLICY_TEXT,
                 "crc_mode": group.crc_mode,
                 "crc_label": CRC_LABEL.get(group.crc_mode, group.crc_mode),
                 "pi_hex": group.pi_hex,
@@ -104,6 +111,9 @@ def _blank(reasons: list[Reason], normalized: str = "", uecp: dict | None = None
     return {
         "parsed": parsed,
         "airable": False,
+        "ab_mismatch": None,
+        "ab_policy": POLICY_NAME,
+        "ab_policy_text": POLICY_TEXT,
         "reasons": [reason.as_dict() for reason in reasons],
         "normalized": normalized,
         "crc_mode": "",

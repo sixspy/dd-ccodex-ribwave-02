@@ -83,6 +83,23 @@ CREATE TABLE IF NOT EXISTS reject_pile (
     FOREIGN KEY (reel_id) REFERENCES incoming_reels(id)
 );
 
+-- 切口2甲路径：组型甲乙错配的拒播审计。刻意不设十六进制列，
+-- 坏字节一个都不落地，只留位段诊断供复盘。
+CREATE TABLE IF NOT EXISTS ab_reject_audit (
+    id INTEGER PRIMARY KEY,
+    reel_no TEXT NOT NULL,
+    badge TEXT NOT NULL,
+    pi_hex TEXT NOT NULL,
+    group_label TEXT NOT NULL,
+    version_bit TEXT NOT NULL,
+    block_name TEXT NOT NULL,
+    syndrome_hex TEXT NOT NULL,
+    expected_hex TEXT NOT NULL,
+    reason_code TEXT NOT NULL,
+    reason_text TEXT NOT NULL,
+    rejected_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS tx_power (
     id INTEGER PRIMARY KEY,
     site_code TEXT NOT NULL,

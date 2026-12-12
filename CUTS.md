@@ -7,7 +7,7 @@
 | # | 切口 | 模块 | 现状 |
 | --- | --- | --- | --- |
 | 1 | 块CRC失败仍入轨 | `rds/cuts/cut_01_block_crc.py` | 未接线 |
-| 2 | 组型A/B错配 | `rds/cuts/cut_02_group_ab.py` | 未接线 |
+| 2 | 组型A/B错配 | `rds/cuts/cut_02_group_ab.py` | 已接线（甲路径·无状态拒收，只记 `ab_reject_audit` 位段审计） |
 | 3 | PI未登记升播 | `rds/cuts/cut_03_pi_catalog.py` | 未接线 |
 | 4 | AF列表截断 | `rds/cuts/cut_04_af_trunc.py` | 未接线 |
 | 5 | CT时钟组回绕 | `rds/cuts/cut_05_ct_wrap.py` | 未接线 |

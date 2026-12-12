@@ -250,7 +250,7 @@ textarea { min-height: 96px; resize: vertical; }
 }
 .stack-rail {
   display: grid;
-  grid-template-rows: 0.9fr 1.1fr 0.9fr;
+  grid-template-rows: 0.8fr 1fr 0.7fr 0.8fr;
   min-height: 0;
   overflow: hidden;
 }
@@ -263,3 +263,33 @@ textarea { min-height: 96px; resize: vertical; }
 .stack-rail .rail-block:first-child { border-top: 0; }
 .stack-rail .rail-scroll { flex: 1; min-height: 0; }
 .strip { display: none !important; }
+
+/* 切口2：组型甲乙错配的拒播视觉。红章只表示拒收，不允许出现可交割态。 */
+.ab-seal {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--coral);
+  border-left: 4px solid var(--coral);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: rgba(224, 122, 98, 0.12);
+}
+.ab-seal strong { color: var(--coral); font-size: 15px; }
+.ab-seal span { color: var(--ink); font-size: 12px; line-height: 1.45; }
+.ab-struck { opacity: 0.55; text-decoration: line-through; text-decoration-color: var(--coral); }
+.ab-hint { color: var(--coral); font-size: 12px; }
+button.primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.ab-note { font-size: 11px; padding: 6px 8px; }
+.scrap-card.ab-illegal { border-color: var(--coral); }
+.audit-card {
+  display: grid;
+  gap: 3px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--coral);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+.audit-card header { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.audit-card .tiny { word-break: break-all; }

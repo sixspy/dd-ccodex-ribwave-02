@@ -11,6 +11,7 @@ from ribwave.domain.af_codes import AfPlan
 from ribwave.domain.models import AirSlot
 from ribwave.domain.ps_buffer import PsBuffer
 from ribwave.domain.radiotext import RtBuffer
+from ribwave.repos.ab_audit_repo import AbAuditRepo
 from ribwave.repos.air_repo import AirRepo
 from ribwave.repos.base import DeskConnection
 from ribwave.repos.pi_repo import PiRepo
@@ -27,6 +28,7 @@ class StudioBoards:
         self.scrap = ScrapRepo()
         self.power = PowerRepo()
         self.programs = PiRepo()
+        self.ab_audit = AbAuditRepo()
 
     def reel_timeline(self) -> list[dict]:
         with DeskConnection(self.settings.db_path) as con:
@@ -54,6 +56,15 @@ class StudioBoards:
     def scrap_pile(self) -> list[dict]:
         with DeskConnection(self.settings.db_path) as con:
             return [ticket.as_dict() for ticket in self.scrap.list_recent(con)]
+
+    def ab_audits(self) -> list[dict]:
+        """切口2甲路径的拒播审计，只含位段诊断，不含原始字节。"""
+        with DeskConnection(self.settings.db_path) as con:
+            return self.ab_audit.list_recent(con)
+
+    def ab_audit_total(self) -> int:
+        with DeskConnection(self.settings.db_path) as con:
+            return self.ab_audit.count(con)
 
     def power_needles(self) -> list[dict]:
         with DeskConnection(self.settings.db_path) as con:

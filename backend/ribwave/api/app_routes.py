@@ -71,6 +71,11 @@ def build_router(settings: Settings):
         del staff
         return boards.scrap_pile()
 
+    @router.get("/api/studio/ab-audits")
+    def studio_ab_audits(staff: dict = Depends(require_staff)) -> dict:
+        del staff
+        return {"rows": boards.ab_audits(), "total": boards.ab_audit_total()}
+
     @router.get("/api/studio/power")
     def studio_power(staff: dict = Depends(require_staff)) -> list:
         del staff

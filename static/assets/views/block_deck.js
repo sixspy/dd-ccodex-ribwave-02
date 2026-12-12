@@ -42,11 +42,24 @@ window.BlockDeck = {
         <input v-model="form.note" maxlength="200" />
         <div class="row">
           <button v-if="showDecode" class="ghost" type="button" :disabled="busy" @click="$emit('decode')">先预览</button>
-          <button v-if="showPush" class="primary" type="button" :disabled="busy" @click="$emit('push')">送入播出</button>
+          <button
+            v-if="showPush"
+            class="primary"
+            type="button"
+            :disabled="busy || !!(preview && preview.ab_mismatch)"
+            :title="preview && preview.ab_mismatch ? '组型甲乙错配，按机房口径无状态拒收，请编排端重发合规组流' : ''"
+            @click="$emit('push')"
+          >送入播出</button>
+          <span v-if="preview && preview.ab_mismatch" class="ab-hint">错配组已禁入，按钮不可用</span>
         </div>
       </div>
       <div class="summary" v-if="preview">
-        <div>
+        <div class="ab-seal" v-if="preview.ab_mismatch">
+          <strong>拒播 · 组型甲乙错配</strong>
+          <span>{{ preview.ab_policy }}：{{ preview.ab_policy_text }}</span>
+          <span class="tiny">块 {{ preview.ab_mismatch.block }} 综合征 {{ preview.ab_mismatch.syndrome_hex }} / 预期 {{ preview.ab_mismatch.expected_hex }}</span>
+        </div>
+        <div :class="{ 'ab-struck': preview.ab_mismatch }">
           <b>{{ preview.group_code || '未解出' }}</b>
           <span v-if="preview.pi_hex"> · {{ preview.pi_hex }} {{ preview.call_name }}</span>
           <span v-if="preview.pty_name"> · {{ preview.pty_name }}</span>

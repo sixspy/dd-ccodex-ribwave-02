@@ -35,4 +35,5 @@ uvicorn ribwave.app:app --host 127.0.0.1 --port 15211
 - `POST /api/studio/decode`
 - `GET /api/studio/on-air`
 - `GET /api/studio/scrap`
+- `GET /api/studio/ab-audits` 切口2甲路径的组型甲乙错配拒播审计（只含位段诊断，不含坏字节）
 - `GET /api/studio/power`
